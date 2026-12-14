@@ -37,7 +37,7 @@ The applet uses asynchronous Gio reads every 2 seconds and starts no subprocesse
 | Balanced (AC) | 58–62 | 48–52 |
 | Performance (AC) | 63–67 | 52–56 |
 
-The observed nonstandard 35/28 W pair (Fast 33–37 W, Slow 26–30 W) is classified as `limited`, with a separate crossed-bars icon. It describes power limits and does not claim the firmware-selected Fn+K mode or a confirmed charger fault. All ordinary mode ranges are checked first. Other valid readings produce an unknown mode with the measured limits in the tooltip/menu. These ranges are empirical and do not read STNM. A tuning utility can change PPT independently of the firmware's selected mode. The indicator has three equal vertical bars, with one, two or three active. Messages use gettext with English source strings and a bundled Russian catalog bound to the applet-local locale directory.
+When the limits do not identify a preset, the bars show the **sustained power limit (PPT Slow)**. Up to 22 W lights one bar, 52 W or more lights three, and values in between light two. These thresholds are display conventions. TM2107 firmware can apply 50/45 W to all three Fn + K positions, so this pair shows two bars and “Medium power limit”.
 
 ## Tests
 
@@ -61,7 +61,7 @@ Hardware evidence is limited to a successful 30/10 W sample, active timer and ap
 Edit `po/ru.po` and rebuild the bundled catalog with GNU gettext (`sudo apt install gettext` if msgfmt is missing):
 
 ```sh
-msgfmt --check po/ru.po -o applet/redmi-mode@local/locale/ru/LC_MESSAGES/redmi-mode@local-1.0.3.mo
+msgfmt --check po/ru.po -o applet/redmi-mode@local/locale/ru/LC_MESSAGES/redmi-mode@local-1.0.4.mo
 ```
 
 Commit both files. CI checks that the binary catalog matches its source. The two locale tests require en_US.UTF-8 and ru_RU.UTF-8 (`locale -a` lists installed locales). A C locale disables gettext translations even with LANGUAGE=ru. The desktop session language preferences are used; log in again after changing the system language.

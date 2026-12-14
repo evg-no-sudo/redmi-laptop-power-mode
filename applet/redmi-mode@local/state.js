@@ -1,6 +1,7 @@
 /* Pure state logic, also used by tests under CJS. */
 var names = {eco: 'Power saving', balanced: 'Balanced',
-    performance: 'Performance', limited: 'Limited power', unknown: 'Unknown'};
+    performance: 'Performance', low: 'Low power limit',
+    medium: 'Medium power limit', high: 'High power limit'};
 // Empirical PPT pairs: original readings and a complete Fn+K cycle on AC.
 // Match both limits within one range; never combine different power presets.
 function classify(f, s) {
@@ -16,9 +17,9 @@ function classify(f, s) {
         if (f >= minFast && f <= maxFast && s >= minSlow && s <= maxSlow)
             return mode;
     }
-    // Observed 35/28 W while sharing a charger: describe the limits, not an OEM mode.
-    if (f >= 33 && f <= 37 && s >= 26 && s <= 30) return 'limited';
-    return 'unknown';
+    // HAC3 can apply 50/45 W to all three Fn+K positions. For ambiguous
+    // readings show a separate scale anchored to the AC Slow ranges.
+    return s <= 22 ? 'low' : s < 52 ? 'medium' : 'high';
 }
 
 function decode(text, now) {

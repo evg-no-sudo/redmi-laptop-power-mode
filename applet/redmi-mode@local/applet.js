@@ -6,7 +6,7 @@ const Mainloop = imports.mainloop;
 const ByteArray = imports.byteArray;
 const Gettext = imports.gettext;
 // A new catalog name also refreshes gettext's cached misses in a running session.
-const DOMAIN = 'redmi-mode@local-1.0.3';
+const DOMAIN = 'redmi-mode@local-1.0.4';
 function _(message) { return Gettext.dgettext(DOMAIN, message); }
 
 class RedmiMode extends Applet.IconApplet {
@@ -47,16 +47,13 @@ class RedmiMode extends Applet.IconApplet {
                 if (!ok || bytes.length > 4096) throw new Error(_('Invalid status file'));
                 let d = this._state.decode(ByteArray.toString(bytes), Date.now() / 1000);
                 let levels = {eco: 1, balanced: 2, performance: 3};
+                let powerLevels = {low: 1, medium: 2, high: 3};
                 let detail = _(this._state.names[d.mode]) + ' — PPT Fast ' + d.fast.toFixed(1) +
                     ' / Slow ' + d.slow.toFixed(1) + ' ' + _('W');
-                if (levels[d.mode])
-                    this.set_applet_icon_symbolic_path(this._iconDirectory + 'bars-' + levels[d.mode] + '-symbolic.svg');
-                else if (d.mode === 'limited')
-                    this.set_applet_icon_symbolic_path(this._iconDirectory + 'bars-limited-symbolic.svg');
-                else
-                    this.set_applet_icon_symbolic_name('dialog-question');
-                let hint = d.mode === 'limited'
-                    ? _('Nonstandard limits; the selected Fn+K mode is not identified')
+                let level = levels[d.mode] || powerLevels[d.mode];
+                this.set_applet_icon_symbolic_path(this._iconDirectory + 'bars-' + level + '-symbolic.svg');
+                let hint = powerLevels[d.mode]
+                    ? _('Bars show the sustained power limit (PPT Slow)')
                     : _('Estimated from power limits; switch with Fn+K');
                 this.set_applet_tooltip(detail + '\n' + hint);
                 this._status.label.set_text(detail);
